@@ -27,7 +27,7 @@ fi
 
 NATIVE_DIR="$PACKAGEPATH/$RID/native"
 
-EXPECTED_LIBSSH2_VERSION="${LIBSSH2_VERSION:-1.11.1}"
+source ./libssh2.env
 
 failures=0
 fail() {
@@ -49,10 +49,10 @@ require_file() {
 assert_libssh2_version() {
     local file="$1"
     [[ -f "$file" ]] || return 0
-    if grep -aFq "libssh2_${EXPECTED_LIBSSH2_VERSION}" "$file"; then
-        pass "$(basename "$file"): libssh2 $EXPECTED_LIBSSH2_VERSION banner present"
+    if grep -aFq "libssh2_${LIBSSH2_VERSION}" "$file"; then
+        pass "$(basename "$file"): libssh2 $LIBSSH2_VERSION banner present"
     else
-        fail "$(basename "$file"): libssh2 $EXPECTED_LIBSSH2_VERSION banner not found (version not pinned?)"
+        fail "$(basename "$file"): libssh2 $LIBSSH2_VERSION banner not found (version not pinned?)"
     fi
 }
 

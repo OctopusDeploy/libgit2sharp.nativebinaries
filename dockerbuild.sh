@@ -3,8 +3,7 @@
 set -e
 echo "building for $RID variant=${VARIANT:-default}"
 
-LIBSSH2_VERSION="${LIBSSH2_VERSION:-1.11.1}"
-LIBSSH2_SHA256="${LIBSSH2_SHA256:-d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7}"
+source ./libssh2.env
 
 # Map RID to Docker platform for native builds (no cross-compilation).
 if [[ $RID =~ arm64 ]]; then
@@ -21,10 +20,10 @@ fi
 if [[ $RID == linux-musl* ]]; then
     dockerfile="docker/musl"
 elif [[ "$VARIANT" == "openssl1.1" ]]; then
-    # Built on bullseye against OpenSSL 1.1, libssh2 statically linked.
+    # Built on bullseye against OpenSSL 1.1.
     dockerfile="docker/openssl1.1"
 else
-    # Default: built on bookworm against OpenSSL 3, libssh2 bundled as a separate .so.
+    # Default: built on bookworm against OpenSSL 3.
     dockerfile="docker/linux"
 fi
 

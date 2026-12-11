@@ -28,8 +28,7 @@ if [[ $OS == "Darwin" ]]; then
         *)         OSXARCH="$(uname -m)" ;;
     esac
 
-    LIBSSH2_VERSION="${LIBSSH2_VERSION:-1.11.1}"
-    LIBSSH2_SHA256="${LIBSSH2_SHA256:-d9ec76cbe34db98eec3539fe2c899d26b0c837cb3eb466a56b0f109cabf658f7}"
+    source ./libssh2.env
     LIBSSH2_PREFIX="$(pwd)/libssh2-install"
     rm -rf "$LIBSSH2_PREFIX" libssh2-src libssh2.tar.gz
     curl -fsSL "https://github.com/libssh2/libssh2/releases/download/libssh2-${LIBSSH2_VERSION}/libssh2-${LIBSSH2_VERSION}.tar.gz" -o libssh2.tar.gz
@@ -135,7 +134,7 @@ bundle_homebrew_deps() {
     done
 }
 
-# libssh2 is source-built (outside Homebrew), so the walker above misses it - handle it explicitly.
+# libssh2 is built outside Homebrew, so the homebrew copy above doesn't copy it
 SSH2_REF=$(otool -L "$LIBGIT2_PATH" | awk '/libssh2/ {print $1; exit}')
 if [[ -z "$SSH2_REF" ]]; then
     echo "ERROR: libgit2 does not appear to link against libssh2"
@@ -154,7 +153,7 @@ for DYLIB in "$NATIVE_DIR"/*.dylib; do
     install_name_tool -add_rpath @loader_path "$DYLIB"
 done
 
-# Re-sign - install_name_tool invalidated the signatures, which is fatal on Apple Silicon.
+# Re-sign because install_name_tool invalidated the signatures
 for DYLIB in "$NATIVE_DIR"/*.dylib; do
     codesign --force --sign - "$DYLIB"
 done

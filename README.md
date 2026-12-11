@@ -124,11 +124,11 @@ This triggers CI, which builds all native binaries, packs the NuGet package with
 
 libgit2 is built with SSH support through libssh2. Where libssh2 and OpenSSL end up depends on the platform.
 
-| Platform | libssh2 | OpenSSL |
-|---|---|---|
-| Windows | Built by vcpkg with the WinCNG backend and statically linked into libgit2 | Not used, crypto comes from Windows CNG |
-| Linux (glibc, musl and the `openssl1.1` variant) | Built from source in `docker/linux`, `docker/musl` and `docker/openssl1.1` and statically linked into libgit2 | Not bundled, the system OpenSSL is loaded at runtime |
-| macOS | Built from source by `build.libgit2.sh` and bundled as `libssh2.1.dylib` | Bundled as `libcrypto.3.dylib` from Homebrew `openssl@3` |
+| Platform                                         | libssh2                                                                                                       | OpenSSL                                                  |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Windows                                          | Built by vcpkg with the WinCNG backend and statically linked into libgit2                                     | Not used, crypto comes from Windows CNG                  |
+| Linux (glibc, musl and the `openssl1.1` variant) | Built from source in `docker/linux`, `docker/musl` and `docker/openssl1.1` and statically linked into libgit2 | Not bundled, the system OpenSSL is loaded at runtime     |
+| macOS                                            | Built from source by `build.libgit2.sh` and bundled as `libssh2.1.dylib`                                      | Bundled as `libcrypto.3.dylib` from Homebrew `openssl@3` |
 
 The package ships a license text for each library under `nuget.package/libgit2/`.
 
@@ -137,15 +137,13 @@ The package ships a license text for each library under `nuget.package/libgit2/`
 
 ### Updating libssh2
 
-The version and checksum are repeated across several files, so a bump touches all of these.
+Every build script reads the version from `libssh2.env`, so you must update two files.
 
-1. Set `LIBSSH2_VERSION` and `LIBSSH2_SHA256` in the workflow-level `env:` in `.github/workflows/ci.yml`.
-2. Update the same two defaults in `build.libgit2.sh`, `dockerbuild.sh`, and the `ARG` lines of `docker/linux`, `docker/musl` and `docker/openssl1.1`.
-3. Update the version default in `build.libgit2.ps1` and `verify-build.sh`, which have no checksum.
-4. In `build.libgit2.ps1`, move `$libssh2VcpkgBaseline` to a vcpkg commit that carries the new libssh2 version and set `$libssh2VcpkgPortVersion` to that port's `port-version`. These three values must agree or the Windows build fails.
-5. In `nuget.package/libgit2/libssh2.license.txt`, replace the text below the preamble with the `COPYING` file of the new release and update the version named in the preamble.
+1. In `libssh2.env`, set `LIBSSH2_VERSION` and `LIBSSH2_SHA256`, the SHA256 of the GitHub release asset `libssh2-<version>.tar.gz`.
+2. In the same file, move `LIBSSH2_VCPKG_BASELINE` to a vcpkg commit that carries the new libssh2 version and set `LIBSSH2_VCPKG_PORT_VERSION` to that port's `port-version`. These must match `LIBSSH2_VERSION` or the Windows build will fail.
+3. In `nuget.package/libgit2/libssh2.license.txt`, replace the text below the preamble with the `COPYING` file of the new release and update the version named in the preamble.
 
-`LIBSSH2_SHA256` is the SHA256 of the GitHub release asset `libssh2-<version>.tar.gz`, which is the file every build downloads.
+The Dockerfiles take the version and checksum as build arguments from `dockerbuild.sh` and have no defaults, so build them through that script.
 
 
 ## Notes on Visual Studio

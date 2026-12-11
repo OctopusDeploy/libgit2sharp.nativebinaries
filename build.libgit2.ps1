@@ -38,9 +38,7 @@ if ($test.IsPresent) { $build_tests = 'ON' }
 $configuration = "Release"
 if ($debug.IsPresent) { $configuration = "Debug" }
 
-$libssh2Version = if ($Env:LIBSSH2_VERSION) { $Env:LIBSSH2_VERSION } else { "1.11.1" }
-$libssh2VcpkgBaseline = "2979dbff1b38167a2a0d2b47b7c549c61273eabf"
-$libssh2VcpkgPortVersion = 3
+$libssh2 = Get-Content -Raw (Join-Path $projectDirectory "libssh2.env") | ConvertFrom-StringData
 
 function Run-Command([scriptblock]$Command, [switch]$Fatal, [switch]$Quiet) {
     $output = ""
@@ -135,15 +133,15 @@ function Install-Libssh2($arch) {
     #
     # builtin-baseline pins the vcpkg registry to a specific commit so libssh2 (and
     # its transitive zlib) resolve to fixed versions regardless of the runner image's
-    # vcpkg checkout. The override asserts the libssh2 version (from ci.yml) at that
-    # baseline's port-version.
+    # vcpkg checkout. The override asserts the libssh2 version (from libssh2.env) at
+    # that baseline's port-version.
     $manifestDir = Join-Path $projectDirectory "libssh2-wincng-manifest"
     New-Item -ItemType Directory -Force -Path $manifestDir | Out-Null
     @"
 {
   "name": "libssh2-wincng",
   "version": "1.0.0",
-  "builtin-baseline": "$libssh2VcpkgBaseline",
+  "builtin-baseline": "$($libssh2.LIBSSH2_VCPKG_BASELINE)",
   "dependencies": [
     {
       "name": "libssh2",
@@ -154,8 +152,8 @@ function Install-Libssh2($arch) {
   "overrides": [
     {
       "name": "libssh2",
-      "version": "$libssh2Version",
-      "port-version": $libssh2VcpkgPortVersion
+      "version": "$($libssh2.LIBSSH2_VERSION)",
+      "port-version": $($libssh2.LIBSSH2_VCPKG_PORT_VERSION)
     }
   ]
 }

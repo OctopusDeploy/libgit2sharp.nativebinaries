@@ -68,6 +68,19 @@ cmake -DCMAKE_BUILD_TYPE:STRING=Release \
       -DUSE_BUNDLED_ZLIB=ON \
       "${CMAKE_FLAGS[@]}" \
       ..
+
+# Verify that git2_features.h contains the expected definition for in-memory SSH credentials.
+FEATURES_FILE=$(find . -name git2_features.h -print -quit)
+if [[ -z "$FEATURES_FILE" ]]; then
+    echo "ERROR: git2_features.h not found after configure"
+    exit 1
+fi
+if ! grep -q 'define GIT_SSH_LIBSSH2_MEMORY_CREDENTIALS' "$FEATURES_FILE"; then
+    echo "ERROR: GIT_SSH_LIBSSH2_MEMORY_CREDENTIALS not defined in $FEATURES_FILE - in-memory SSH credentials were silently disabled"
+    exit 1
+fi
+echo "Verified GIT_SSH_LIBSSH2_MEMORY_CREDENTIALS is defined ($FEATURES_FILE)"
+
 cmake --build .
 
 popd

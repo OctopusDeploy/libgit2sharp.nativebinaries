@@ -38,6 +38,8 @@ if ($test.IsPresent) { $build_tests = 'ON' }
 $configuration = "Release"
 if ($debug.IsPresent) { $configuration = "Debug" }
 
+$libssh2 = Get-Content -Raw (Join-Path $projectDirectory "libssh2.env") | ConvertFrom-StringData
+
 function Run-Command([scriptblock]$Command, [switch]$Fatal, [switch]$Quiet) {
     $output = ""
     if ($Quiet) {
@@ -123,22 +125,26 @@ function Install-Libssh2($arch) {
         throw "Error: vcpkg not found at $Env:VCPKG_INSTALLATION_ROOT"
     }
 
-    # Install libssh2 with the WinCNG crypto backend (no OpenSSL dependency).
-    # 'openssl' is a default vcpkg feature for libssh2, so manifest mode is required
-    # to override it — classic mode has no --no-default-features flag.
-    # The overlay triplet injects -DENABLE_ECDSA_WINCNG=ON into every package's
-    # cmake configure step (zlib ignores it; libssh2 uses it).
+    # Install libssh2 with the WinCNG crypto backend instead of OpenSSL.
     $manifestDir = Join-Path $projectDirectory "libssh2-wincng-manifest"
     New-Item -ItemType Directory -Force -Path $manifestDir | Out-Null
     @"
 {
   "name": "libssh2-wincng",
   "version": "1.0.0",
+  "builtin-baseline": "$($libssh2.LIBSSH2_VCPKG_BASELINE)",
   "dependencies": [
     {
       "name": "libssh2",
       "default-features": false,
       "features": ["zlib"]
+    }
+  ],
+  "overrides": [
+    {
+      "name": "libssh2",
+      "version": "$($libssh2.LIBSSH2_VERSION)",
+      "port-version": $($libssh2.LIBSSH2_VCPKG_PORT_VERSION)
     }
   ]
 }

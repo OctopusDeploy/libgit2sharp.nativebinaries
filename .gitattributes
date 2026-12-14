@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Sourced by bash on the Windows runners, where a CRLF checkout would leave a
+# carriage return on the end of every value.
+libssh2.env text eol=lf

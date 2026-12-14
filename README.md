@@ -143,8 +143,6 @@ Every build script reads the version from `libssh2.env`, so you must update two 
 2. In the same file, move `LIBSSH2_VCPKG_BASELINE` to a vcpkg commit that carries the new libssh2 version and set `LIBSSH2_VCPKG_PORT_VERSION` to that port's `port-version`. These must match `LIBSSH2_VERSION` or the Windows build will fail.
 3. In `nuget.package/libgit2/libssh2.license.txt`, replace the text below the preamble with the `COPYING` file of the new release and update the version named in the preamble.
 
-The Dockerfiles take the version and checksum as build arguments from `dockerbuild.sh` and have no defaults, so build them through that script.
-
 
 ## Notes on Visual Studio
 

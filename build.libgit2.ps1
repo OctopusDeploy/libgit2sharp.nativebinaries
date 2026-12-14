@@ -134,7 +134,7 @@ function Install-Libssh2($arch) {
     # builtin-baseline pins the vcpkg registry to a specific commit so libssh2 (and
     # its transitive zlib) resolve to fixed versions regardless of the runner image's
     # vcpkg checkout. The override asserts the libssh2 version (from libssh2.env) at
-    # that baseline's port-version.
+    # Install libssh2 with the WinCNG crypto backend instead of OpenSSL.
     $manifestDir = Join-Path $projectDirectory "libssh2-wincng-manifest"
     New-Item -ItemType Directory -Force -Path $manifestDir | Out-Null
     @"
